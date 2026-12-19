@@ -55,6 +55,7 @@ function cliPlugin() {
               'node:events',
               'node:process',
               'node:child_process',
+              'node:util',
             ],
             output: {
               format: 'cjs',
@@ -65,6 +66,7 @@ function cliPlugin() {
                 'node:events': 'events',
                 'node:process': 'process',
                 'node:child_process': 'child_process',
+                'node:util': 'util',
               },
             },
           },
@@ -108,7 +110,7 @@ export default defineConfig({
   },
   plugins: [
     dts({
-      rollupTypes: true,
+      bundleTypes: true,
     }),
     workerPlugin(),
     cliPlugin(),
