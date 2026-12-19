@@ -51,15 +51,16 @@ private:
             {"KERNEL_OBJECTS", {VM::KERNEL_OBJECTS, VM::KERNEL_OBJECTS}},
             {"NVRAM", {VM::NVRAM, VM::NVRAM}},
             {"CPU_HEURISTIC", {VM::CPU_HEURISTIC, VM::CPU_HEURISTIC}},
-            {"CLOCK", {VM::CLOCK, VM::CLOCK}},
             {"MSR", {VM::MSR, VM::MSR}},
             {"KVM_INTERCEPTION", {VM::KVM_INTERCEPTION, VM::KVM_INTERCEPTION}},
-            {"HYPERVISOR_HOOK", {VM::HYPERVISOR_HOOK, VM::HYPERVISOR_HOOK}},
             {"SINGLE_STEP", {VM::SINGLE_STEP, VM::SINGLE_STEP}},
             {"EIP_OVERFLOW", {VM::EIP_OVERFLOW, VM::EIP_OVERFLOW}},
             {"SVM_EXCEPTIONS", {VM::SVM_EXCEPTIONS, VM::SVM_EXCEPTIONS}},
             {"MEASURED_BOOT", {VM::MEASURED_BOOT, VM::MEASURED_BOOT}},
             {"TPM", {VM::TPM, VM::TPM}},
+            {"VCPU_SCHEDULING", {VM::VCPU_SCHEDULING, VM::VCPU_SCHEDULING}},
+            {"EMULATION", {VM::EMULATION, VM::EMULATION}},
+            {"ICEBP", {VM::ICEBP, VM::ICEBP}},
 
             // Linux and Windows
             {"SYSTEM_REGISTERS", {VM::SYSTEM_REGISTERS, VM::SYSTEM_REGISTERS}},
@@ -90,7 +91,6 @@ private:
             {"DMI_SCAN", {VM::DMI_SCAN, VM::DMI_SCAN}},
             {"PODMAN_FILE", {VM::PODMAN_FILE, VM::PODMAN_FILE}},
             {"WSL_PROC", {VM::WSL_PROC, VM::WSL_PROC}},
-            {"FILE_ACCESS_HISTORY", {VM::FILE_ACCESS_HISTORY, VM::FILE_ACCESS_HISTORY}},
             {"MAC", {VM::MAC, VM::MAC}},
             {"CONTAINER_PID", {VM::CONTAINER_PID, VM::CONTAINER_PID}},
             {"BLUESTACKS_FOLDERS", {VM::BLUESTACKS_FOLDERS, VM::BLUESTACKS_FOLDERS}},
@@ -98,6 +98,7 @@ private:
             {"TEMPERATURE", {VM::TEMPERATURE, VM::TEMPERATURE}},
             {"CGROUP", {VM::CGROUP, VM::CGROUP}},
             {"PROCESSES", {VM::PROCESSES, VM::PROCESSES}},
+            {"MMIO", {VM::MMIO, VM::MMIO}},
 
             // Linux and MacOS
             {"THREAD_COUNT", {VM::THREAD_COUNT, VM::THREAD_COUNT}},
@@ -113,7 +114,6 @@ private:
             // cross-platform
             {"HYPERVISOR_BIT", {VM::HYPERVISOR_BIT, VM::HYPERVISOR_BIT}},
             {"VMID", {VM::VMID, VM::VMID}},
-            {"THREAD_MISMATCH", {VM::THREAD_MISMATCH, VM::THREAD_MISMATCH}},
             {"TIMER", {VM::TIMER, VM::TIMER}},
             {"CPU_BRAND", {VM::CPU_BRAND, VM::CPU_BRAND}},
             {"HYPERVISOR_STR", {VM::HYPERVISOR_STR, VM::HYPERVISOR_STR}},
@@ -180,17 +180,20 @@ private:
                     }
                     auto flagStr = flagValue.As<Napi::String>();
                     auto it = settingFlagMap.find(flagStr);
+                    if (it == settingFlagMap.end()) {
+                        continue;
+                    }
                     if (it->second.first == VM::EXPERIMENTAL) {
                         for (const auto flag : VM::experimental_techniques) {
                             techniqueFlagMap[VM::flag_to_string(flag)].second = VM::NULL_ARG;
                         }
-                    } else if (it != settingFlagMap.end()) {
+                    } else {
                         it->second.second = it->second.first;
                     }
                 }
             }
 
-            for (const auto flag : VM::disabled_techniques) {
+            for (const auto flag : VM::get_disabled_techniques()) {
                 techniqueFlagMap[VM::flag_to_string(flag)].second = VM::NULL_ARG;
             }
 
@@ -199,7 +202,7 @@ private:
                 auto presetStr = techniques.As<Napi::String>();
                 auto it = presetFlags.find(presetStr);
                 if (it != presetFlags.end() && *it == presetAllString) {
-                    for (const auto flag : VM::disabled_techniques) {
+                    for (const auto flag : VM::get_disabled_techniques()) {
                         auto target = &techniqueFlagMap[VM::flag_to_string(flag)];
                         target->second = target->first;
                     }
