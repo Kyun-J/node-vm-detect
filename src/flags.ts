@@ -27,15 +27,16 @@ export type TechniqueFlags =
   | 'KERNEL_OBJECTS'
   | 'NVRAM'
   | 'CPU_HEURISTIC'
-  | 'CLOCK'
   | 'MSR'
   | 'KVM_INTERCEPTION'
-  | 'HYPERVISOR_HOOK'
   | 'SINGLE_STEP'
   | 'EIP_OVERFLOW'
   | 'SVM_EXCEPTIONS'
   | 'MEASURED_BOOT'
   | 'TPM'
+  | 'VCPU_SCHEDULING'
+  | 'EMULATION'
+  | 'ICEBP'
 
   /* Linux and Windows */
   | 'SYSTEM_REGISTERS'
@@ -66,7 +67,6 @@ export type TechniqueFlags =
   | 'DMI_SCAN'
   | 'PODMAN_FILE'
   | 'WSL_PROC'
-  | 'FILE_ACCESS_HISTORY'
   | 'MAC'
   | 'CONTAINER_PID'
   | 'BLUESTACKS_FOLDERS'
@@ -74,6 +74,7 @@ export type TechniqueFlags =
   | 'TEMPERATURE'
   | 'CGROUP'
   | 'PROCESSES'
+  | 'MMIO'
 
   /* Linux and MacOS */
   | 'THREAD_COUNT'
@@ -89,7 +90,6 @@ export type TechniqueFlags =
   /* Cross-platform */
   | 'HYPERVISOR_BIT'
   | 'VMID'
-  | 'THREAD_MISMATCH'
   | 'TIMER'
   | 'CPU_BRAND'
   | 'HYPERVISOR_STR'

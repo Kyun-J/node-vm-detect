@@ -42,7 +42,7 @@ For a detailed description of each flag, refer to VMAware.
 ### Set the setting flags
 Setting flags can be specified as an array in the `settings` field.
 ```
-settings: ('MULTIPLE' | 'HIGH_THRESHOLD' | 'DYNAMIC')[]
+settings: ('MULTIPLE' | 'HIGH_THRESHOLD' | 'DYNAMIC' | 'EXPERIMENTAL')[]
 ```
 
 | Flag             | Description                                                       |
@@ -150,6 +150,21 @@ getVMInfo({
   runOnChild: true,
 });
 ```
+### Child Process in Electron
+When called from the Electron main process after `app ready`, Electron's [utilityProcess](https://www.electronjs.org/docs/latest/api/utility-process) is used automatically.  
+Therefore, in Electron, it is recommended to call it after `app ready`.
+```ts
+import {app} from 'electron';
+
+app.whenReady().then(async () => {
+  const vmInfo = await getVMInfo({
+    runOnChild: true,
+  });
+});
+```
+* When called before `app ready` or from a renderer process, the Electron executable is spawned via fork with the `ELECTRON_RUN_AS_NODE` environment variable set.
+* In that case, apps with the [RunAsNode fuse](https://www.electronjs.org/docs/latest/tutorial/fuses#runasnode) disabled cannot start the child process, and an error is thrown.
+
 ### Extracting Child Process Module & Custom Path
 Like the detection module, the child process module is automatically located based on node_modules/node-vm-detect, and can also be custom-extracted and configured.  
 When extracted, the module file name is fixed as `node-vm-dectect-child.js`.

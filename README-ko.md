@@ -40,7 +40,7 @@ VMAware의 [setting flags](https://github.com/NotRequiem/VMAware/wiki/Documentat
 ### setting flags 지정
 setting flags는 `settings`에 배열 형태로 지정합니다.
 ```
-settings: ('MULTIPLE' | 'HIGH_THRESHOLD' | 'DYNAMIC')[]
+settings: ('MULTIPLE' | 'HIGH_THRESHOLD' | 'DYNAMIC' | 'EXPERIMENTAL')[]
 ```
 
 | Flag             | Desciption                             |
@@ -148,6 +148,21 @@ getVMInfo({
   runOnChild: true,
 });
 ```
+### electron에서의 자식 프로세스
+electron 메인 프로세스에서 `app ready` 이후에 실행하면, 자동으로 electron의 [utilityProcess](https://www.electronjs.org/docs/latest/api/utility-process)를 사용합니다.  
+따라서 electron에서는 `app ready` 이후에 실행하는 것을 권장합니다.
+```ts
+import {app} from 'electron';
+
+app.whenReady().then(async () => {
+  const vmInfo = await getVMInfo({
+    runOnChild: true,
+  });
+});
+```
+* `app ready` 이전이나 렌더러 프로세스에서 실행하면, `ELECTRON_RUN_AS_NODE` 환경 변수를 지정해 electron 실행 파일을 fork로 실행합니다.
+* 이 경우 [RunAsNode fuse](https://www.electronjs.org/docs/latest/tutorial/fuses#runasnode)가 비활성화된 앱에서는 자식 프로세스를 실행할 수 없어 에러가 발생합니다.
+
 ### 자식 프로세스 모듈 추출 및 경로 지정
 감지 모듈과 마찬가지로 자식 프로세스 모듈도 node_modules/node-vm-detect 경로를 기반으로 자동으로 찾으며, 커스텀하게 추출 및 경로 지정을 할 수 있습니다.  
 추출 시 모듈 파일 명은 `node-vm-dectect-child.js` 로 고정됩니다.
